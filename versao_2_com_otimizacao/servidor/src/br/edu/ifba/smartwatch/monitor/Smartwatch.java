@@ -1,66 +1,54 @@
 package br.edu.ifba.smartwatch.monitor;
 
-/**
- * Representação de cada coisa monitorada no mini-mundo (Critério 4.2.b):
- * Smartwatch acoplado a um corredor de longa distância com seu identificador
- * e o vetor de leituras de cadência (Passos por Minuto - SPM).
- */
-
+/** Estado de um dispositivo: fila circular e resultado calculado pelo cliente. */
 public class Smartwatch {
-    private String idDispositivo;
-    private String identificadorCorredor;
-    private int[] leiturasCadencia;
+    public static final int LIMITE = 20;
+    private final int id;
+    private final int[] cadencias = new int[LIMITE];
+    private final int[] minutos = new int[LIMITE];
+    private int inicio, tamanho, ultimoMinuto;
+    private long recebidas, totalLeituras, totalTriades;
 
-/**
-     * Construtor que inicializa o dispositivo monitorado e aloca o vetor de leituras.
-     * 
-     * - COMPLEXIDADE: O(N), onde N é a quantidade de leituras (quantidadeLeiturasN).
-     * - JUSTIFICATIVA: As atribuições de texto são O(1), porém a instrução
-     *   new int[quantidadeLeiturasN] na JVM aloca um bloco contíguo de memória e
-     *   inicializa todas as N posições com o valor padrão zero (0), exigindo N passos.
-     * - CONSEQUÊNCIAS PARA ENTRADAS MUITO GRANDES: Se N for excessivamente grande,
-     *   a alocação contígua de memória pode falhar lançando OutOfMemoryError.
-     */
+    /** O(W) tempo e espaço, W=20 fixo; portanto O(1) em N. */
+    public Smartwatch(int id) { this.id = id; }
 
-    public Smartwatch(String idDispositivo, String identificadorCorredor, int quantidadeLeiturasN) {
-        this.idDispositivo = idDispositivo;
-        this.identificadorCorredor = identificadorCorredor;
-        this.leiturasCadencia = new int[quantidadeLeiturasN];
+    /** O(1): insere no fim ou substitui a posição mais antiga sem deslocar o vetor. */
+    public void registrar(int cadencia, int minuto) {
+        if (cadencia < 0 || minuto <= ultimoMinuto) {
+            throw new IllegalArgumentException("Cadência inválida ou minuto fora de ordem");
+        }
+        int pos = (inicio + tamanho) % LIMITE;
+        if (tamanho == LIMITE) {
+            pos = inicio;
+            inicio = (inicio + 1) % LIMITE;
+        } else { tamanho++; }
+        cadencias[pos] = cadencia;
+        minutos[pos] = minuto;
+        ultimoMinuto = minuto;
+        recebidas++;
     }
 
-    /**
-     * Retorna o identificador único do Smartwatch.
-     * - COMPLEXIDADE: O(1) - Constante.
-     * - JUSTIFICATIVA: Realiza apenas o retorno direto de uma referência em memória,
-     *   sem laços ou desvios condicionais.
-     * - CONSEQUÊNCIAS PARA ENTRADAS MUITO GRANDES: Nenhuma. O tempo de resposta é
-     *   instantâneo independentemente do tamanho de N.
-     */
-    public String getIdDispositivo() {
-        return idDispositivo;
+    /** O(1): registra o resumo final; não recalcula tríades no servidor. */
+    public void finalizar(long triades, long total) {
+        if (triades < 0 || recebidas == 0 || total < recebidas) {
+            throw new IllegalArgumentException("Resumo final inválido");
+        }
+        totalTriades = triades;
+        totalLeituras = total;
     }
 
-    /**
-     * Retorna a identificação do corredor que utiliza o Smartwatch.
-     * - COMPLEXIDADE: O(1) - Constante.
-     * - JUSTIFICATIVA: Acesso direto ao atributo de instância da classe em apenas
-     *   uma instrução primitiva.
-     * - CONSEQUÊNCIAS PARA ENTRADAS MUITO GRANDES: Nenhuma. Não sofre qualquer
-     *   impacto com o aumento do número de leituras N.
-     */
-    public String getIdentificadorCorredor() {
-        return identificadorCorredor;
-    }
-
-    /**
-     * Retorna a referência para o vetor de leituras de cadência do sensor.
-     * - COMPLEXIDADE: O(1) - Constante.
-     * - JUSTIFICATIVA: Devolve apenas o endereço de memória (referência) do array já
-     *   alocado, sem copiar nem percorrer os N elementos.
-     * - CONSEQUÊNCIAS PARA ENTRADAS MUITO GRANDES: Nenhuma para o método em si, pois
-     *   o tempo de retorno da referência permanece constante para qualquer N.
-     */
-    public int[] getLeiturasCadencia() {
-        return leiturasCadencia;
-    }
+    /** O(1). */
+    public int getId() { return id; }
+    /** O(1). */
+    public int getTamanho() { return tamanho; }
+    /** O(1). */
+    public long getRecebidas() { return recebidas; }
+    /** O(1). */
+    public long getTotalLeituras() { return totalLeituras; }
+    /** O(1). */
+    public long getTotalTriades() { return totalTriades; }
+    /** O(1): acesso em ordem cronológica dentro da fila. */
+    public int getCadencia(int indice) { return cadencias[(inicio + indice) % LIMITE]; }
+    /** O(1): acesso em ordem cronológica dentro da fila. */
+    public int getMinuto(int indice) { return minutos[(inicio + indice) % LIMITE]; }
 }
