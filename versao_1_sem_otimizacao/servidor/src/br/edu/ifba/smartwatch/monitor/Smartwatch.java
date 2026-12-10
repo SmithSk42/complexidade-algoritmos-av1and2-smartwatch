@@ -64,6 +64,7 @@ public class Smartwatch {
         return leiturasCadencia;
     }
 
+    // Complexidade: O(1) - recebe a referência do vetor já preenchido (sem realocar N posições).
     public Smartwatch(int idDispositivo, String identificadorCorredor, int[] leiturasCadencia) {
         this.idDispositivo = String.valueOf(idDispositivo);
         this.identificadorCorredor = identificadorCorredor;

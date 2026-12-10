@@ -11,6 +11,8 @@ public class ClienteApp {
     public static void main(String[] args) {
         // Caminho do CSV considerando que você roda o projeto pela raiz do VS Code
         String caminhoCSV = "dados/cadencia_sensores.csv"; 
+
+        // Complexidade: O(N), onde N é o total de linhas do arquivo CSV.
         Map<Integer, List<String>> dadosPorRelogio = lerDadosDoCSV(caminhoCSV);
 
         if (dadosPorRelogio.isEmpty()) {

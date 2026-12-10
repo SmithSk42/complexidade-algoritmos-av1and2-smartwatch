@@ -80,7 +80,10 @@ public class App {
             // Após o relógio finalizar o envio, salva o objeto Smartwatch no mapa da memória do Servidor
             if (idRelogioAtual != -1 && !cadenciasTemporarias.isEmpty()) {
                 // Converte ArrayList para array primitivo int[] para encaixar no seu modelo existente
-                int[] arrayLeituras = cadenciasTemporarias.stream().mapToInt(i -> i).toArray();
+                int[] arrayLeituras = new int[cadenciasTemporarias.size()];
+                for (int i = 0; i < cadenciasTemporarias.size(); i++) {
+                    arrayLeituras[i] = cadenciasTemporarias.get(i);
+                }
                 
                 Smartwatch sw = new Smartwatch(idRelogioAtual, nomeAtleta, arrayLeituras);
                 mapSmartwatches.put(idRelogioAtual, sw);
@@ -96,6 +99,8 @@ public class App {
     /**
      * Quando os 10 dispositivos finalizarem o envio via rede, o Servidor executa os 
      * processamentos pesados da Avaliação 1.
+     * COMPLEXIDADE: 0(1) nas 9 primeiras chamadas;
+     * O(M * N^3) na 10^a chamada (dominada por d.4).
      */
     private static synchronized void registrarFinalizacaoEProcessar(OperacoesMonitoramento monitor) {
         clientesFinalizados++;

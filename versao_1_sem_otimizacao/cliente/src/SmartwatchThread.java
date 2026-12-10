@@ -10,6 +10,7 @@ public class SmartwatchThread implements Runnable {
     private static final String IP_SERVIDOR = "127.0.0.1";
     private static final int PORTA_SERVIDOR = 8080;
 
+    // Complexidade: O(1) - apenas atribuições de referência e inicialização de constantes.
     public SmartwatchThread(int idRelogio, List<String> dadosParaEnviar) {
         this.idRelogio = idRelogio;
         this.dadosParaEnviar = dadosParaEnviar;
